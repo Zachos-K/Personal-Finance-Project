@@ -15,24 +15,145 @@ public class ExpenseService : IExpenseService
         _dbContext = dbContext;
     }
 
-    public async Task<IReadOnlyList<ExpenseResponse>> GetAllAsync(
-        Guid userId)
+    public async Task<PagedExpenseResponse> GetAllAsync(
+    Guid userId,
+    ExpenseQueryParameters parameters)
     {
-        return await _dbContext.Expenses
+        if (parameters.Page < 1)
+        {
+            throw new ArgumentException(
+                "Page must be greater than zero.");
+        }
+
+        if (parameters.PageSize < 1 ||
+            parameters.PageSize > 100)
+        {
+            throw new ArgumentException(
+                "PageSize must be between 1 and 100.");
+        }
+
+        if (parameters.Month.HasValue &&
+            (parameters.Month < 1 || parameters.Month > 12))
+        {
+            throw new ArgumentException(
+                "Month must be between 1 and 12.");
+        }
+
+        if (parameters.FromDate.HasValue &&
+            parameters.ToDate.HasValue &&
+            parameters.FromDate > parameters.ToDate)
+        {
+            throw new ArgumentException(
+                "FromDate cannot be after ToDate.");
+        }
+
+        var query = _dbContext.Expenses
             .AsNoTracking()
-            .Where(expense => expense.UserId == userId)
-            .OrderByDescending(expense => expense.Date)
-            .Select(expense => new ExpenseResponse
-            {
-                Id = expense.Id,
-                CategoryId = expense.CategoryId,
-                CategoryName = expense.Category.Name,
-                Amount = expense.Amount,
-                Description = expense.Description,
-                Date = expense.Date,
-                CreatedAt = expense.CreatedAt
-            })
-            .ToListAsync();
+            .Where(expense =>
+                expense.UserId == userId);
+
+        if (parameters.CategoryId.HasValue)
+        {
+            query = query.Where(expense =>
+                expense.CategoryId ==
+                parameters.CategoryId.Value);
+        }
+
+        if (parameters.Year.HasValue)
+        {
+            query = query.Where(expense =>
+                expense.Date.Year ==
+                parameters.Year.Value);
+        }
+
+        if (parameters.Month.HasValue)
+        {
+            query = query.Where(expense =>
+                expense.Date.Month ==
+                parameters.Month.Value);
+        }
+
+        if (parameters.FromDate.HasValue)
+        {
+            query = query.Where(expense =>
+                expense.Date >=
+                parameters.FromDate.Value);
+        }
+
+        if (parameters.ToDate.HasValue)
+        {
+            query = query.Where(expense =>
+                expense.Date <=
+                parameters.ToDate.Value);
+        }
+
+        var sortBy =
+            parameters.SortBy.Trim().ToLowerInvariant();
+
+        var sortDirection =
+            parameters.SortDirection
+                .Trim()
+                .ToLowerInvariant();
+
+        query = (sortBy, sortDirection) switch
+        {
+            ("amount", "asc") =>
+                query.OrderBy(expense =>
+                    expense.Amount),
+
+            ("amount", "desc") =>
+                query.OrderByDescending(expense =>
+                    expense.Amount),
+
+            ("date", "asc") =>
+                query.OrderBy(expense =>
+                    expense.Date),
+
+            ("date", "desc") =>
+                query.OrderByDescending(expense =>
+                    expense.Date),
+
+            _ => throw new ArgumentException(
+                "Invalid sorting options.")
+        };
+
+        var totalItems =
+            await query.CountAsync();
+
+        var totalPages =
+            (int)Math.Ceiling(
+                totalItems /
+                (double)parameters.PageSize);
+
+        var items =
+            await query
+                .Skip(
+                    (parameters.Page - 1) *
+                    parameters.PageSize)
+                .Take(parameters.PageSize)
+                .Select(expense => new ExpenseResponse
+                {
+                    Id = expense.Id,
+                    CategoryId = expense.CategoryId,
+                    CategoryName =
+                        expense.Category.Name,
+                    Amount = expense.Amount,
+                    Description =
+                        expense.Description,
+                    Date = expense.Date,
+                    CreatedAt =
+                        expense.CreatedAt
+                })
+                .ToListAsync();
+
+        return new PagedExpenseResponse
+        {
+            Items = items,
+            Page = parameters.Page,
+            PageSize = parameters.PageSize,
+            TotalItems = totalItems,
+            TotalPages = totalPages
+        };
     }
 
     public async Task<ExpenseResponse?> GetByIdAsync(

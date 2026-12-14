@@ -4,7 +4,9 @@ namespace PersonalFinance.Application.Interfaces;
 
 public interface IExpenseService
 {
-    Task<IReadOnlyList<ExpenseResponse>> GetAllAsync( Guid userId);
+    Task<PagedExpenseResponse> GetAllAsync(
+        Guid userId,
+        ExpenseQueryParameters parameters);
 
     Task<ExpenseResponse?> GetByIdAsync(
         Guid userId,

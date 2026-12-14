@@ -20,18 +20,30 @@ public class ExpensesController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<
-        IReadOnlyList<ExpenseResponse>>> GetAll()
+    public async Task<ActionResult<PagedExpenseResponse>> GetAll(
+        [FromQuery] ExpenseQueryParameters parameters)
     {
         if (!TryGetCurrentUserId(out var userId))
         {
             return Unauthorized();
         }
 
-        var expenses =
-            await _expenseService.GetAllAsync(userId);
+        try
+        {
+            var result =
+                await _expenseService.GetAllAsync(
+                    userId,
+                    parameters);
 
-        return Ok(expenses);
+            return Ok(result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new
+            {
+                message = ex.Message
+            });
+        }
     }
 
     [HttpGet("{id:guid}")]

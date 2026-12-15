@@ -66,22 +66,13 @@ public class AnalyticsService : IAnalyticsService
                         (decimal?)budget.Amount)
                     .SingleOrDefaultAsync();
 
-        decimal? remainingBudget = null;
+        var remainingBudget = BudgetCalculator.CalculateRemainingBudget(
+            budgetAmount,
+            totalSpent);
 
-        decimal? budgetUsedPercentage = null;
-
-        if (budgetAmount.HasValue)
-        {
-            remainingBudget =
-                budgetAmount.Value - totalSpent;
-
-            if (budgetAmount.Value > 0)
-            {
-                budgetUsedPercentage = Math.Round(
-                    totalSpent / budgetAmount.Value * 100,
-                    2);
-            }
-        }
+        var budgetUsedPercentage = BudgetCalculator.CalculateUsedPercentage(
+            budgetAmount,
+            totalSpent);
 
         return new MonthlySummaryResponse
         {

@@ -12,6 +12,7 @@ using PersonalFinance.Infrastructure.Persistence;
 using PersonalFinance.Infrastructure.Categories;
 using PersonalFinance.Infrastructure.Expenses;
 using PersonalFinance.Infrastructure.Budgets;
+using PersonalFinance.Infrastructure.Analytics;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -93,6 +94,10 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     IBudgetService,
     BudgetService>();
+
+builder.Services.AddScoped<
+    IAnalyticsService, 
+    AnalyticsService>();
 
 builder.Services.AddSingleton<
     IJwtTokenGenerator,

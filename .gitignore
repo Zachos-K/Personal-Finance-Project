@@ -487,3 +487,4 @@ $RECYCLE.BIN/
 appsettings.Development.json
 .env
 .env.*
+!.env.example

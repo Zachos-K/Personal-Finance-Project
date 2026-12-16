@@ -103,6 +103,8 @@ builder.Services.AddSingleton<
     IJwtTokenGenerator,
     JwtTokenGenerator>();
 
+builder.Services.AddHealthChecks();
+
 // JWT configuration
 var jwtKey =
     builder.Configuration["Jwt:Key"]
@@ -160,6 +162,20 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+if (app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>(
+        "Database:ApplyMigrationOnStartup"))
+    {
+        await using var scope = app.Services.CreateAsyncScope();
+
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        await dbContext.Database.MigrateAsync();
+    }
+
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();
 

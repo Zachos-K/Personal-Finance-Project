@@ -29,11 +29,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           persist-credentials: false
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
-        with:
-          persist-credentials: false
         
       - name: Setup .Net
         uses: actions/setup-dotnet@v6
@@ -55,8 +50,8 @@ jobs:
       - name: Run unit tests
         run: dotnet test tests/PersonalFinance.UnitTests --configuration Release --no-build --logger trx
 
-      - name: Run intergration tests
-        run: dotnet test tests/PersonalFinance.IntergrationTests --configuration Release --no-build --logger trx
+      - name: Run integration tests
+        run: dotnet test tests/PersonalFinance.IntegrationTests --configuration Release --no-build --logger trx
 
       - name: Build Docker image
         run: Docker build -t personalfinance-api:ci .

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import DashboardPage from "./pages/DashboardPage";
 
 import {
   BrowserRouter,
@@ -54,18 +55,10 @@ function App() {
           path="/dashboard"
           element={
             user ? (
-              <main className="temporary-dashboard">
-                <h1>Welcome to Finora</h1>
-
-                <p>{user.email}</p>
-
-                <button
-                  className="primary-button"
-                  onClick={() => setUser(null)}
-                >
-                  Sign out
-                </button>
-              </main>
+              <DashboardPage
+                user={user}
+                onLogout={() => setUser(null)}
+              />
             ) : (
               <Navigate to="/login" replace />
             )

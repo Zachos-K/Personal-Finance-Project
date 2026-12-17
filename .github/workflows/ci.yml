@@ -1,0 +1,70 @@
+name: PersonalFinance CI
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 20
+
+    env:
+      Jwt__Issuer: PersonalFinance.Api
+      Jwt__Audience: PersonalFinance.Client
+      Database__ApplyMigrationsOnStartup: "false"
+      ConnectionStrings__Database: "Host=127.0.0.1;Port=1;Database=placeholder;Username=unused;Password=unused;Timeout=2"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          persist-credentials: false
+        
+      - name: Setup .Net
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "8.0.x"
+      
+      - name: Generate test JWT key
+        run: |
+          key=$(openssl rand -hex 32)
+          echo "::add-mask::$key"
+          echo "Jwt__Key=$key" >> "$GITHUB_ENV"
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build solution
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test tests/PersonalFinance.UnitTests --configuration Release --no-build --logger trx
+
+      - name: Run intergration tests
+        run: dotnet test tests/PersonalFinance.IntergrationTests --configuration Release --no-build --logger trx
+
+      - name: Build Docker image
+        run: Docker build -t personalfinance-api:ci .
+      
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+          retention-days: 14

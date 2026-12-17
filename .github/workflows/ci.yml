@@ -54,7 +54,7 @@ jobs:
         run: dotnet test tests/PersonalFinance.IntegrationTests --configuration Release --no-build --logger trx
 
       - name: Build Docker image
-        run: Docker build -t personalfinance-api:ci .
+        run: docker build -t personalfinance-api:ci .
       
       - name: Upload test results
         if: always()

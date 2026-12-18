@@ -52,6 +52,16 @@ public class ExpenseService : IExpenseService
             .Where(expense =>
                 expense.UserId == userId);
 
+        var search = parameters.Search?.Trim();
+        if (!string.IsNullOrEmpty(search))
+        {
+            // Treat SQL wildcard characters as literal user input.
+            var literal = search.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+            var pattern = $"%{literal}%";
+            query = query.Where(expense =>
+                EF.Functions.ILike(expense.Description, pattern, "!"));
+        }
+
         if (parameters.CategoryId.HasValue)
         {
             query = query.Where(expense =>
@@ -95,7 +105,7 @@ public class ExpenseService : IExpenseService
                 .Trim()
                 .ToLowerInvariant();
 
-        query = (sortBy, sortDirection) switch
+        var ordered = (sortBy, sortDirection) switch
         {
             ("amount", "asc") =>
                 query.OrderBy(expense =>
@@ -126,7 +136,8 @@ public class ExpenseService : IExpenseService
                 (double)parameters.PageSize);
 
         var items =
-            await query
+            await ordered
+                .ThenBy(expense => expense.Id)
                 .Skip(
                     (parameters.Page - 1) *
                     parameters.PageSize)

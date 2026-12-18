@@ -1,0 +1,19 @@
+.ledger { color:var(--text); min-width:0 }
+.ledger-filters,.ledger-list { background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:20px; margin:20px 0 }
+.ledger-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); gap:14px; align-items:end }
+.ledger-filters label,.ledger-list small,.ledger-list time,.ledger footer { color:var(--secondary); font-size:.88rem }
+.ledger-list small { display:block; margin-top:5px }
+.ledger-filters input,.ledger-filters select,.ledger-btn { color:var(--text); border:1px solid var(--border); background:var(--background); border-radius:10px; padding:10px; font:inherit; min-height:42px }
+.ledger-filters input,.ledger-filters select { display:block; width:100%; margin-top:8px; box-sizing:border-box }
+.ledger-btn { cursor:pointer; font-size:.9rem }
+.ledger-btn:hover:not(:disabled) { border-color:var(--primary) }
+.ledger-btn.remove { color:var(--danger,#dc4545); margin-left:8px }
+.ledger-btn:disabled { opacity:.5; cursor:default }
+.ledger-list article { display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:14px; align-items:center; padding:16px 0; overflow-wrap:anywhere }
+.ledger-list article+article { border-top:1px solid var(--border) }
+.ledger footer { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.ledger footer span { margin-right:auto }
+@media(max-width:850px) {
+  .ledger-list article { grid-template-columns:minmax(0,1fr) auto }
+  .ledger .dashboard-header { flex-wrap:wrap; gap:14px }
+}

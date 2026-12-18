@@ -5,15 +5,18 @@ import type { FormEvent } from "react";
 import { X } from "lucide-react";
 
 import {
+  updateExpense,
   createExpense,
   getCategories,
 } from "../api/expenseService";
 
 import type {
+  ExpenseResponse,
   CategoryResponse,
 } from "../types/expense";
 
 interface AddExpenseModalProps {
+  expense?: ExpenseResponse;
   token: string;
   year: number;
   month: number;
@@ -22,6 +25,7 @@ interface AddExpenseModalProps {
 }
 
 export default function AddExpenseModal({
+  expense,
   token,
   year,
   month,
@@ -33,11 +37,12 @@ export default function AddExpenseModal({
   const [categories, setCategories] =
     useState<CategoryResponse[]>([]);
 
-  const [categoryId, setCategoryId] = useState("");
-  const [description, setDescription] = useState("");
-  const [amount, setAmount] = useState("");
+  const [categoryId, setCategoryId] = useState(expense?.categoryId?.toString() ?? "");
+  const [description, setDescription] = useState(expense?.description?.toString() ?? "");
+  const [amount, setAmount] = useState(expense?.amount?.toString() ?? "");
 
   const [date, setDate] = useState(() => {
+    if (expense) return expense.date.slice(0, 10);
     const today = new Date();
 
     const day =
@@ -103,15 +108,17 @@ export default function AddExpenseModal({
     setError("");
 
     try {
-      await createExpense(
-        {
-          categoryId,
-          description: description.trim(),
-          amount: Number(amount),
-          date: `${date}T00:00:00.000Z`,
-        },
-        token
-      );
+      const request = {
+        categoryId,
+        description: description.trim(),
+        amount: Number(amount),
+        date: expense && expense.date.slice(0, 10) === date
+          ? expense.date
+          : `${date}T00:00:00.000Z`,
+      };
+
+      if (expense) await updateExpense(expense.id, request, token);
+      else await createExpense(request, token);
 
       onSuccess(date);
     } catch {
@@ -132,7 +139,7 @@ export default function AddExpenseModal({
       }}
     >
       <div className="panel-heading">
-        <h2 id="expense-modal-title">Add expense</h2>
+        <h2 id="expense-modal-title">{expense ? "Edit expense" : "Add expense"}</h2>
 
         <button
           type="button"

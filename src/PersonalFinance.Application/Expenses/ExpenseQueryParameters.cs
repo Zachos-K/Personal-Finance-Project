@@ -2,6 +2,8 @@ namespace PersonalFinance.Application.Expenses;
 
 public class ExpenseQueryParameters
 {
+    public string? Search { get; set; }
+
     public Guid? CategoryId { get; set; }
 
     public int? Year { get; set; }

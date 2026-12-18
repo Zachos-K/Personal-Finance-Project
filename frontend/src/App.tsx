@@ -1,3 +1,5 @@
+import DashboardLayout from "./components/DashboardLayout";
+import ExpensesPage from "./pages/ExpensesPage";
 import { useState } from "react";
 import DashboardPage from "./pages/DashboardPage";
 
@@ -51,19 +53,12 @@ function App() {
           }
         />
 
-        <Route
-          path="/dashboard"
-          element={
-            user ? (
-              <DashboardPage
-                user={user}
-                onLogout={() => setUser(null)}
-              />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
+        <Route element={user
+          ? <DashboardLayout email={user.email} onLogout={() => setUser(null)} />
+          : <Navigate to="/login" replace />}>
+          <Route path="/dashboard" element={user && <DashboardPage user={user} />} />
+          <Route path="/expenses" element={user && <ExpensesPage token={user.token} />} />
+        </Route>
 
         <Route
           path="*"

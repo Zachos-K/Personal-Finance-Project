@@ -9,7 +9,7 @@ import type {
 } from "../types/expense";
 
 export async function getExpenses(
-  parameters: ExpenseQueryParameters,
+  parameters: ExpenseQueryParameters & { Search?: string },
   token: string,
   signal?: AbortSignal
 ): Promise<PagedExpenseResponse> {
@@ -62,4 +62,16 @@ export async function getCategories(
     );
 
   return response.data;
+}
+
+export async function updateExpense(id: string, request: CreateExpenseRequest, token: string) {
+  await apiClient.put(`/expenses/${id}`, request, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function deleteExpense(id: string, token: string) {
+  await apiClient.delete(`/expenses/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
 }

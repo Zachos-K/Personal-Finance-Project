@@ -18,11 +18,6 @@ import {
   CreditCard,
   ChevronLeft,
   ChevronRight,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  X,
-  ChartPie,
   CalendarDays,
 } from "lucide-react";
 
@@ -42,12 +37,10 @@ import "../styles/dashboard.css";
 
 interface DashboardProps {
   user: AuthResponse;
-  onLogout: () => void;
 }
 
 export default function DashboardPage({
   user,
-  onLogout,
 }: DashboardProps) {
   const [selectedDate, setSelectedDate] =
     useState(() => new Date());
@@ -59,7 +52,6 @@ export default function DashboardPage({
 
   const [error, setError] = useState("");
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [showExpenseModal, setShowExpenseModal] =
   useState(false);
@@ -151,93 +143,9 @@ export default function DashboardPage({
   }
 
   return (
-    <div className="dashboard-layout">
-      {sidebarOpen && (
-        <button
-          className="sidebar-overlay"
-          aria-label="Close menu"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      <aside
-        className={`sidebar ${sidebarOpen ? "open" : ""}`}
-      >
-        <div className="sidebar-logo">
-          <div className="logo-icon">
-            <Wallet size={25} />
-          </div>
-
-          <span>Finora</span>
-
-          <button
-            className="close-sidebar"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
-          >
-            <X size={22} />
-          </button>
-        </div>
-
-        <nav className="sidebar-nav">
-          <a
-            href="#overview"
-            className="nav-item active"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <LayoutDashboard size={20} />
-            Dashboard
-          </a>
-
-          <a
-            href="#budget"
-            className="nav-item"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <PiggyBank size={20} />
-            Budget overview
-          </a>
-
-          <a
-            href="#categories"
-            className="nav-item"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <ChartPie size={20} />
-            Spending by category
-          </a>
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="user-info">
-            <div className="user-avatar">
-              {user.email.charAt(0).toUpperCase()}
-            </div>
-
-            <span>{user.email}</span>
-          </div>
-
-          <button
-            className="logout-button"
-            onClick={onLogout}
-          >
-            <LogOut size={19} />
-            Sign out
-          </button>
-        </div>
-      </aside>
-
-      <main className="dashboard-main" id="overview">
+    <>
         <header className="dashboard-header">
           <div>
-            <button
-              className="menu-button"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open menu"
-            >
-              <Menu size={25} />
-            </button>
-
             <h1>Overview</h1>
 
             <p>Your monthly financial summary.</p>
@@ -429,7 +337,6 @@ export default function DashboardPage({
             />
           </>
         )}
-      </main>
-    </div>
+    </>
   );
 }

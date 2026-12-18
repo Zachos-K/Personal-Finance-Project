@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
 
+import MonthlyExpensesChart from "../components/MonthlyExpensesChart";
+
+import CategoryChart from "../components/CategoryChart";
+
+import RecentTransactions from "../components/RecentTransactions";
+
+import AddExpenseModal from "../components/AddExpenseModal";
+
+import { Plus } from "lucide-react";
+
 import {
   Wallet,
   Receipt,
@@ -50,6 +60,11 @@ export default function DashboardPage({
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const [showExpenseModal, setShowExpenseModal] =
+  useState(false);
+
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const year = selectedDate.getFullYear();
   const month = selectedDate.getMonth() + 1;
 
@@ -91,7 +106,7 @@ export default function DashboardPage({
     loadSummary();
 
     return () => controller.abort();
-  }, [year, month, user.token]);
+  }, [year, month, user.token, refreshKey]);
 
   function changeMonth(direction: number) {
     setLoading(true);
@@ -116,6 +131,23 @@ export default function DashboardPage({
   );
 
   const percentage = summary?.budgetUsedPercentage;
+
+  function handleExpenseCreated(date: string) {
+  const [expenseYear, expenseMonth] =
+    date.split("-").map(Number);
+
+  setShowExpenseModal(false);
+
+  setSelectedDate(
+    new Date(expenseYear, expenseMonth - 1, 1)
+  );
+
+  setLoading(true);
+  setError("");
+  setSummary(null);
+
+  setRefreshKey((previous) => previous + 1);
+  }
 
   return (
     <div className="dashboard-layout">
@@ -231,6 +263,26 @@ export default function DashboardPage({
           </div>
         </header>
 
+        <div className="dashboard-actions">
+          <button
+            className="add-expense-button"
+            onClick={() => setShowExpenseModal(true)}
+          >
+            <Plus size={19} />
+            Add expense
+          </button>
+        </div>
+
+        {showExpenseModal && (
+          <AddExpenseModal
+            token={user.token}
+            year={year}
+            month={month}
+            onClose={() => setShowExpenseModal(false)}
+            onSuccess={handleExpenseCreated}
+          />
+        )}
+
         {loading && (
           <p role="status">Loading your financial data...</p>
         )}
@@ -341,41 +393,26 @@ export default function DashboardPage({
               )}
             </section>
 
-            <section
-              className="dashboard-panel"
-              id="categories"
-            >
-              <div className="panel-heading">
-                <h2>Spending by category</h2>
-              </div>
+                        <div className="charts-grid">
+              <MonthlyExpensesChart
+                key={`monthly-${year}-${month}-${refreshKey}`}
+                year={year}
+                month={month}
+                token={user.token}
+                currentTotal={summary.totalSpent}
+              />
 
-              {summary.spendingByCategory?.length ? (
-                summary.spendingByCategory.map((category) => (
-                  <div
-                    className="category-row"
-                    key={category.categoryId}
-                  >
-                    <div>
-                      <strong>
-                        {category.categoryName ?? "Uncategorized"}
-                      </strong>
+              <CategoryChart
+                categories={summary.spendingByCategory ?? []}
+              />
+            </div>
 
-                      <p>
-                        {category.expenseCount} transactions
-                      </p>
-                    </div>
-
-                    <strong>
-                      {formatCurrency(category.totalSpent)}
-                    </strong>
-                  </div>
-                ))
-              ) : (
-                <p className="budget-description">
-                  No expenses recorded for this month.
-                </p>
-              )}
-            </section>
+            <RecentTransactions
+              key={`transactions-${year}-${month}-${refreshKey}`}
+              year={year}
+              month={month}
+              token={user.token}
+            />
           </>
         )}
       </main>

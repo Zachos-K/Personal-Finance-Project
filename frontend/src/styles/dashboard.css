@@ -413,3 +413,301 @@
     font-size: 28px;
   }
 }
+
+/* Dashboard actions */
+
+.dashboard-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 24px;
+}
+
+.add-expense-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  background: var(--primary);
+  color: var(--button-text);
+
+  padding: 13px 22px;
+  border: none;
+  border-radius: 12px;
+
+  font-size: 15px;
+  font-weight: 600;
+
+  transition: background 0.2s, transform 0.2s;
+}
+
+.add-expense-button:hover {
+  background: var(--primary-hover);
+  transform: translateY(-2px);
+}
+
+/* Charts */
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.chart-panel {
+  min-width: 0;
+}
+
+.chart-subtitle {
+  color: var(--secondary);
+  font-size: 14px;
+  margin: 8px 0 24px;
+}
+
+.donut-container {
+  position: relative;
+}
+
+.donut-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  pointer-events: none;
+}
+
+.donut-center span {
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+.donut-center strong {
+  font-size: 16px;
+  max-width: 130px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.category-legend {
+  margin-top: 16px;
+}
+
+.legend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.legend-row:last-child {
+  border-bottom: none;
+}
+
+.legend-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-row strong {
+  font-size: 14px;
+}
+
+.legend-row small,
+.transaction-details small {
+  display: block;
+  margin-top: 5px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+
+.legend-amount {
+  text-align: right;
+}
+
+/* Recent transactions */
+
+.transaction-list {
+  margin-top: 16px;
+}
+
+.transaction-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+
+  align-items: center;
+  gap: 16px;
+
+  padding: 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.transaction-row:last-child {
+  border-bottom: none;
+}
+
+.transaction-details {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.transaction-icon {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  border-radius: 12px;
+
+  color: var(--primary);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.transaction-details strong {
+  font-size: 15px;
+}
+
+.transaction-date {
+  color: var(--secondary);
+  font-size: 14px;
+}
+
+.transaction-amount {
+  text-align: right;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.empty-state {
+  color: var(--secondary);
+  text-align: center;
+  padding: 48px 10px;
+}
+
+/* Add expense modal */
+
+.expense-modal {
+  width: min(460px, calc(100% - 32px));
+
+  max-height: 90dvh;
+  overflow-y: auto;
+
+  background: var(--surface);
+  color: var(--text);
+
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 30px;
+
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+}
+
+.expense-modal::backdrop {
+  background: rgba(4, 12, 26, 0.6);
+  backdrop-filter: blur(5px);
+}
+
+.expense-modal form {
+  margin-top: 28px;
+}
+
+.expense-modal input,
+.expense-modal select {
+  display: block;
+
+  width: 100%;
+  height: 48px;
+
+  padding: 0 14px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  color: var(--text);
+  background: var(--background);
+
+  font: inherit;
+}
+
+.expense-modal input:focus,
+.expense-modal select:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.modal-close {
+  display: grid;
+  place-items: center;
+
+  background: transparent;
+  color: var(--secondary);
+  border: none;
+
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.modal-close:hover {
+  background: var(--background);
+}
+
+/* Responsive charts and transactions */
+
+@media (max-width: 1150px) {
+  .charts-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .transaction-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .transaction-date {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 56px;
+    font-size: 12px;
+  }
+
+  .transaction-amount {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .expense-modal {
+    padding: 22px;
+  }
+
+  .add-expense-button {
+    width: 100%;
+  }
+}

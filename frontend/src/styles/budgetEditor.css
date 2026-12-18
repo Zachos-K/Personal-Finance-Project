@@ -1,0 +1,19 @@
+.budget-tools, .budget-edit {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.budget-edit {
+  border-radius: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--border);
+  color: var(--primary);
+  background: var(--background);
+  font-weight: 600;
+  font-size: 14px;
+}
+.budget-edit:hover { border-color: var(--primary); }
+.budget-editor h2 { margin: 0; font-size: 21px; }
+.budget-editor p:not(.error-message) { color: var(--secondary); }
+.budget-editor .budget-edit { margin: 12px auto 0; }

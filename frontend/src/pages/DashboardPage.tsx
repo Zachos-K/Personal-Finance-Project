@@ -1,3 +1,4 @@
+import BudgetEditor from "../components/BudgetEditor";
 import { useEffect, useState } from "react";
 
 import MonthlyExpensesChart from "../components/MonthlyExpensesChart";
@@ -357,11 +358,24 @@ export default function DashboardPage({
               <div className="panel-heading">
                 <h2>Budget usage</h2>
 
-                <strong>
-                  {percentage == null
-                    ? "Not set"
-                    : `${percentage.toFixed(2)}%`}
-                </strong>
+                <div className="budget-tools">
+                  <strong>
+                    {percentage == null ? "Not set" : `${percentage.toFixed(2)}%`}
+                  </strong>
+                  <BudgetEditor
+                    year={year}
+                    month={month}
+                    token={user.token}
+                    amount={summary.budgetAmount}
+                    spent={summary.totalSpent}
+                    onSaved={() => {
+                      setError("");
+                      setLoading(true);
+                      setSummary(null);
+                      setRefreshKey((previous) => previous + 1);
+                    }}
+                  />
+                </div>
               </div>
 
               {percentage != null ? (
